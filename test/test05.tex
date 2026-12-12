@@ -1,0 +1,51 @@
+% Test 5: Spaces in the stored text.
+% It must contain no space after a control word before { } ^ _ , . ; ( ) [ ]
+% (e.g. "\epsilon }" or "\frac {b}"), and no leading, trailing or double
+% spaces. The space stays where it is needed ("\alpha x", "\alpha + b").
+% Compile with: lualatex
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\setmainfont{STIX Two Text}[
+    Ligatures=TeX,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic
+]
+\usepackage{axessibilitylua}
+\usepackage{cancel}
+\usepackage[math-style=ISO]{unicode-math}
+\setmathfont{STIX Two Math}
+
+\newcommand{\paren}[1]{\left( #1 \right)}
+\newcommand{\pst}[1]{\operatorname{st}\paren{#1}}
+\renewcommand{\epsilon}{\varepsilon}
+
+\begin{document}
+
+Control words before braces: \(\frac{b}{a}\), \(\dfrac{4}{5}\),
+\(\sqrt{5}\), \(\cancel{x}\).
+
+After commas and full stops: $a, b, c$; $x_1, x_2$.
+
+Next to punctuation: $x$, $y$; $z$. ($w$) and [$v$].
+
+\(f(2 + \epsilon)\), \(\epsilon^2\), \(4\epsilon+\epsilon^2\), \(\epsilon\)
+
+Space to keep: \(\alpha x\), \(\alpha + \beta\), \(\alpha\beta\), \(\to \infty\).
+
+Macros: \(\pst{\frac{4+\epsilon}{5+\epsilon}}\), \(\paren{2+\epsilon}^2\).
+
+Superscripts and subscripts: \(\sum_{i=1}^{n} a_i\), \(\lim_{x \to 0^+} f(x)\), \(\int_0^1 x\,dx\).
+
+Letters right after a double backslash: \[a \\ b\]
+
+\begin{align*}
+  f(2 + \epsilon) &= \frac
+    {\paren{2+\epsilon}^2-4}
+    {\paren{2+\epsilon}^2+\paren{2+\epsilon}-6}, \\
+  &= \frac{\epsilon \paren{4+\epsilon}}{\epsilon \paren{5+\epsilon}}.
+\end{align*}
+
+\end{document}

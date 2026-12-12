@@ -1,0 +1,89 @@
+% Test 4: $...$ and $$...$$ must give the same result as \(...\) and \[...\].
+% Each pair of lines (dollars / parentheses) must have the same stored text.
+% Compile with: lualatex
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{enumitem}
+\setmainfont{STIX Two Text}[
+    Ligatures=TeX,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic
+]
+\usepackage{axessibilitylua}
+\usepackage[math-style=ISO]{unicode-math}
+\setmathfont{STIX Two Math}
+
+% Defined in the preamble with $: known limit, stays unlabelled.
+\newcommand{\gpre}{$g(x)$}
+
+\begin{document}
+
+% Defined in the document body: labelled.
+\newcommand{\fbody}{$f(x)$}
+
+\section*{Exponents and indices}
+
+Dollars: $x^2$, $x^{10}$, $2^{n+1}$, $x^{12}+y^{123}$, $a_{12}$, $e^{-x^2}$, $10^3$.
+
+Parentheses: \(x^2\), \(x^{10}\), \(2^{n+1}\), \(x^{12}+y^{123}\), \(a_{12}\), \(e^{-x^2}\), \(10^3\).
+
+\section*{Display formulas}
+
+Double dollars:
+$$\frac{a^{10}+b^{10}}{2} \ge \sqrt{a^{10}b^{10}}$$
+Square brackets:
+\[\frac{a^{10}+b^{10}}{2} \ge \sqrt{a^{10}b^{10}}\]
+
+Double dollars on several lines:
+$$
+  x^2 + y^2 = z^2
+$$
+Square brackets on several lines:
+\[
+  x^2 + y^2 = z^2
+\]
+
+\section*{Different contexts}
+
+Accented: $\text{è più}$ and \(\text{è più}\).
+
+Two formulas close together: $a$, $b$ and $c$.
+
+On two lines: $a +
+b = c$.
+
+The literal dollar sign: it costs 5\$ and not $5$.
+
+Inside \emph{emphasis $x^2$} and \textbf{bold $y^{10}$}\footnote{A note with $z^{12}$.}.
+
+\begin{itemize}
+\item List item with $u^{10}$;
+\item List item with \(u^{10}\).
+\end{itemize}
+
+\begin{align*}
+  x &= \text{if $y>0$} \\
+  z &= 0
+\end{align*}
+
+Macro in the body: \fbody. Macro in the preamble (known limit): \gpre.
+
+\section*{The number $\pi^{2}$ in a title}
+
+\section*{TikZ with calc}
+
+\begin{tikzpicture}
+  \coordinate (A) at (0,0);
+  \coordinate (B) at (2,1);
+  \node at ($(A)!0.5!(B)$) {$x^{10}$};
+  \draw (A) -- (B);
+\end{tikzpicture}
+
+After the drawing: $a^{10}$.
+
+\end{document}

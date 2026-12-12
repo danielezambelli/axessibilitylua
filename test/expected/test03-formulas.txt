@@ -1,0 +1,14 @@
+\text{à è é ì ò ù À È Ì Ò Ù ü ñ ç ø ł ß}
+\stext{à è é ì ò ù À È Ì Ò Ù ü ñ ç ø ł ß}
+\lim_{x \to c} f(x) = -\infty \quad \stext{ if } f(c+\epsilon) \stext{ is negative infinite for every infinitesimal } \epsilon \neq 0
+f(x) = 0 \quad \stext{ pour tout } x \quad \stext{ für alle } x \quad \stext{ per ogni } x \quad \stext{ para todo } x
+\R
+\paren{x+1}
+\R^2
+\R \ni x \ge 0, \qquad \paren{x+1}^2
+α + β ≤ γ
+∀ x ∈ ℝ,\ x² ≥ 0
+𝐱 + 𝑦 = 𝔽
+\mathbb{R}
+\mathcal{F}
+\mathbf{v}

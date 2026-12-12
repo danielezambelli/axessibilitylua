@@ -1,0 +1,107 @@
+% Test 2: All the multi-line environments, with and without star.
+% Expected: the stored text contains only the code of the formula, without
+% \start@align or similar, even when there is no line break after \begin{...}
+% (the "no line break" section).
+% Compile with: lualatex
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\setmainfont{STIX Two Text}[
+    Ligatures=TeX,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic
+]
+\usepackage{axessibilitylua}
+\usepackage[math-style=ISO]{unicode-math}
+\setmathfont{STIX Two Math}
+
+\begin{document}
+
+\section*{align}
+\begin{align}
+  a+b &= c \\
+  d &= e
+\end{align}
+\begin{align*}
+  a+b &= c \\
+  d &= e
+\end{align*}
+
+\section*{alignat, xalignat, xxalignat}
+\begin{alignat}{2}
+  x &= 1 & y &= 2 \\
+  z &= 3 & w &= 4
+\end{alignat}
+\begin{alignat*}{2}
+  x &= 1 & y &= 2
+\end{alignat*}
+\begin{xalignat}{2}
+  x &= 1 & y &= 2
+\end{xalignat}
+\begin{xalignat*}{2}
+  x &= 1 & y &= 2
+\end{xalignat*}
+\begin{xxalignat}{2}
+  x &= 1 & y &= 2
+\end{xxalignat}
+
+\section*{flalign}
+\begin{flalign}
+  a &= b & c &= d
+\end{flalign}
+\begin{flalign*}
+  a &= b & c &= d
+\end{flalign*}
+
+\section*{gather, multline}
+\begin{gather}
+  a+b = c \\
+  d = e
+\end{gather}
+\begin{gather*}
+  a+b = c \\
+  d = e
+\end{gather*}
+\begin{multline}
+  a+b+c+d \\
+  = e
+\end{multline}
+\begin{multline*}
+  a+b+c+d \\
+  = e
+\end{multline*}
+
+\section*{No line break after \texttt{\textbackslash begin}}
+\begin{gather*}a=b\\ c=d\end{gather*}
+\begin{multline*}a+b\\ =c\end{multline*}
+\begin{align*}a&=b\\ c&=d\end{align*}
+
+\section*{Environments inside a formula}
+\[
+  f(x)=
+  \begin{cases}
+    1 & x>0 \\
+    0 & x\le 0
+  \end{cases}
+\]
+\begin{equation}\label{eq:one}
+  \begin{split}
+    a &= b + c \\
+      &= d
+  \end{split}
+\end{equation}
+See equation~\eqref{eq:one}.
+\begin{align}
+  a &= b \tag{A}\\
+  c &= \text{if } d \nonumber
+\end{align}
+
+\section*{Inline formula inside an environment}
+\begin{align*}
+  x &= \text{with \(y\) inline} \\
+  z &= 0
+\end{align*}
+
+\end{document}

@@ -1,0 +1,47 @@
+% Test 3: Accented letters, user-defined macros, Unicode symbols.
+% Expected: the stored text has "è" and not "Ã¨"; the author's macros stay as
+% written in the source (\R, \paren), not expanded.
+% Compile with: lualatex
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\setmainfont{STIX Two Text}[
+    Ligatures=TeX,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic
+]
+\usepackage{axessibilitylua}
+\usepackage[math-style=ISO]{unicode-math}
+\setmathfont{STIX Two Math}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\paren}[1]{\left( #1 \right)}
+\newcommand{\stext}[1]{~~\text{#1}~~}
+
+\begin{document}
+
+Outside math: à è é ì ò ù À È Ì Ò Ù ü ñ ç ø ł ß.
+
+\[\text{à è é ì ò ù À È Ì Ò Ù ü ñ ç ø ł ß}\]
+
+\[\stext{à è é ì ò ù À È Ì Ò Ù ü ñ ç ø ł ß}\]
+
+\[\lim_{x \to c} f(x) = -\infty \quad
+\stext{ if } f(c+\epsilon)
+\stext{ is negative infinite for every infinitesimal } \epsilon \neq 0\]
+
+\[f(x) = 0 \quad \stext{ pour tout } x \quad \stext{ für alle } x \quad
+\stext{ per ogni } x \quad \stext{ para todo } x\]
+
+A macro at the start of the formula: \(\R\), \(\paren{x+1}\), \(\R^2\).
+
+\[\R \ni x \ge 0, \qquad \paren{x+1}^2\]
+
+Unicode typed directly: \(α + β ≤ γ\) and \[∀ x ∈ ℝ,\ x² ≥ 0\]
+
+Characters outside the Basic Multilingual Plane (surrogate pairs):
+\(𝐱 + 𝑦 = 𝔽\), \(\mathbb{R}\), \(\mathcal{F}\), \(\mathbf{v}\).
+
+\end{document}

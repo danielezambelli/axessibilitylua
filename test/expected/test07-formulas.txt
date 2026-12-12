@@ -1,0 +1,12 @@
+a x^2 + bx + c= 0, a\neq 0
+x_{1,2}
+x_1+x_2 & = -\frac{b}{a},\\ x_1\cdot x_2 &= \phantom{-}\frac{c}{a}.
+\frac{1 + \sqrt{5}}{2},
+x^2 - x - 1.
+a
+b
+(a+b) : a = a : b.
+x
+\frac{a}{b}
+\frac{a+b}{a} = 1 + \frac{1}{x}
+x^2 = x + 1

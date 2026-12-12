@@ -1,0 +1,107 @@
+1/x
+x \in \Rz
+x \to 0
+1/x
+1/x^2
+x \to 0
+x \in \Rz
+\infty
+\infty \neq +\infty
+f(x)
+x \to c
+L
+L
+f(c + \epsilon)
+\epsilon
+\lim_{x \to c} f(x) = L \stext{ if } \forall x \approx c \stext{ and } x \neq c, f(x) \approx L
+\lim_{x \to c} f(x) = \pst{f(c + \epsilon)}
+\epsilon \neq 0
+f(c + \epsilon)
+L \approx f(c + \epsilon)
+f(c + \epsilon)
+\lim_{x \to c} f(x) = -\infty \quad \stext{ if } f(c+\epsilon) \stext{ is a negative infinite for every infinitesimal } \epsilon \neq 0
+\lim_{x \to c} f(x) = +\infty \quad \stext{ if } f(c+\epsilon) \stext{ is a positive infinite for every infinitesimal } \epsilon \neq 0
+f(c+\epsilon)
+f(c+\epsilon)
+\epsilon
+f(c+\epsilon)
+\diamond
++\infty
+\epsilon
+f(x + \epsilon)
+\diamond
+-\infty
+\epsilon
+f(x + \epsilon)
+f(x) = \dfrac{x^2-4}{x^2+x-6}
+2
+f(2 + \epsilon) \stackrel{1}{=} \frac{\paren{2+\epsilon}^2-4} {\paren{2+\epsilon}^2+\paren{2+\epsilon}-6} \stackrel{2}{=} \frac{\cancel{+4}+4\epsilon +\epsilon^2~\cancel{-4}} {\cancel{+4}+4\epsilon +\epsilon^2~\cancel{+2}+\epsilon ~\cancel{-6}} \stackrel{3}{=} \frac{\cancel{\epsilon} \paren{4+\epsilon}} {\cancel{\epsilon} \paren{5+\epsilon}}
+\lim_{x \to 2} \frac{x^2-4}{x^2+x-6} \stackrel{4}{=} \pst{\frac{4+\epsilon} {5+\epsilon}} \stackrel{5}{=} \frac{\pst{+4+\epsilon}}{\pst{+5+\epsilon}} \stackrel{6}{=} \frac{4}{5}
+\epsilon
+\dfrac{4}{5}
+f(2+\epsilon)
+\epsilon
+\epsilon
+f(x) = \dfrac{-2x+6}{x-4}
+4
+f(4 + \epsilon) = \frac{-8 - 2 \epsilon + 6}{4 - \epsilon - 4} = \frac{-2 - 2 \epsilon}{\epsilon}
+\epsilon
+\epsilon
+x
+4
+4
+x
+4
+4
+\lim_{x \to 4^-} \frac{-2x+6}{x-4} = +\infty \qquad \lim_{x \to 4^+} \frac{-2x+6}{x-4} = -\infty
+x
+x \to +\infty \stext{ or } x \to -\infty
+\lim_{x \to -\infty} f(x) \qquad \lim_{x \to +\infty} f(x)
+f(M)
+f(M)
+\lim_{x \to \mp \infty} f(x) = \pst{f(M)}
+M
+f(M)
+\lim_{x \to -\infty} f(x) = -\infty \quad \stext{ if } f(M) \stext{ is a negative infinite} \quad \forall ~ M \stext{ negative infinite}\\ \lim_{x \to -\infty} f(x) = +\infty \quad \stext{ if } f(M) \stext{ is a positive infinite~} \quad \forall ~ M \stext{ negative infinite}\\ \lim_{x \to +\infty} f(x) = -\infty \quad \stext{ if } f(M) \stext{ is a negative infinite} \quad \forall ~ M \stext{ positive infinite~}\\ \lim_{x \to +\infty} f(x) = +\infty \quad \stext{ if } f(M) \stext{ is a positive infinite~} \quad \forall ~ M \stext{ positive infinite~}\\
+\lim_{x \to -\infty} f(x) = -\infty \quad \stext{ if } f(M) \stext{ is a negative infinite for every infinite } M < 0\\ \lim_{x \to -\infty} f(x) = +\infty \quad \stext{ if } f(M) \stext{ is a positive infinite~ for every infinite } M < 0\\ \lim_{x \to +\infty} f(x) = -\infty \quad \stext{ if } f(M) \stext{ is a negative infinite for every infinite } M > 0\\ \lim_{x \to +\infty} f(x) = +\infty \quad \stext{ if } f(M) \stext{ is a positive infinite~ for every infinite } M > 0\\
+f(x) = \dfrac{3x^2-3x+7}{5x^2-6}
+x \to +\infty
+f(M) \stackrel{1}{=} \frac{3M^2-3M+7}{5M^2-6} \stackrel{2}{=} \frac{\cancel{M^2}\paren{3-\frac{3}{M}+\frac{7}{M^2}}} {\cancel{M^2}\paren{5-\frac{6}{M^2}}}
+f(M)
+\lim_{x \to +\infty} \frac{3x^2-3x+7}{5x^2-6} \stackrel{3}{=} \pst{f(M)} \stackrel{4}{=} \frac{\pst{3-\frac{3}{M}+\frac{7}{M^2}}} {\pst{5-\frac{6}{M^2}}} \stackrel{5}{=} \frac{3}{5}
+M^2
+\sim
+f(x) = \dfrac{3x^2-3x+7}{5x^2-6}
+x \to +\infty
+f(M) \stackrel{1}{=} \frac{3M^2-3M+7}{5M^2-6}\stackrel{2}{\sim} \frac{3\cancel{M^2}}{5\cancel{M^2}} = \frac{3}{5}
+\lim_{x \to +\infty} \frac{3x^2-3x+7}{5x^2-6} \stackrel{3}{=} \pst{f(M)} = \pst{\frac{3}{5}} \stackrel{4}{=} \frac{3}{5}
+f(M)
+\sim
+3M^2-3M+7 \sim 3M^2-3M
+3
+3
+3M^2-3M \sim 3M^2
+5M^2-6 \sim 5M^2
+x = c
+x
+c
+x = c
+f(c+\epsilon)
+f(c-\epsilon)
+\epsilon > 0
+f(x) = \dfrac{1}{x}
+x = 0
+f(x + \epsilon)=\dfrac{1}{0 + \epsilon}
+f(x) = \dfrac{1}{x^2}
+\displaystyle \lim_{x \to 0} \frac{1}{x}
+\displaystyle \lim_{x \to 0} \frac{1}{x^2}
+f(x) = \dfrac{1}{x}
+f(\epsilon) = \dfrac{1}{\epsilon}
+\epsilon
+\epsilon
+\lim_{x \to 0^-} \frac{1}{x} = -\infty \qquad \lim_{x \to 0^+} \frac{1}{x} = +\infty
+f(x) = \dfrac{1}{x^2}
+f(\epsilon) = \dfrac{1}{\epsilon^2}
+f(\epsilon)
+\epsilon
+\lim_{x \to 0} \frac{1}{x^2} = +\infty

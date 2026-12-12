@@ -1,0 +1,713 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2018, 2019, 2020 by
+% Anna Capietto, Sandro Coriasco, Boris Doubrov, Alexander Koslovski,
+% Tiziana Armano, Nadir Murru, Dragan Ahmetovic, Cristian Bernareggi
+% (original package `axessibility', on which this work is based)
+%
+% Modifications Copyright (C) 2026 by FIRSTNAME LASTNAME <EMAIL>
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3
+% of this license or (at your option) any later version.
+% The latest version of this license is in
+%   http://www.latex-project.org/lppl.txt
+% and version 1.3 or later is part of all distributions of LaTeX
+% version 2005/12/01 or later.
+%
+% This work has the LPPL maintenance status `maintained'.
+%
+% The Current Maintainer of this work is FIRSTNAME LASTNAME.
+%
+% This work consists of the files axessibilitylua.dtx and axessibilitylua.ins
+% and the derived files axessibilitylua.sty and axessibilitylua.lua.
+%
+% \fi
+%
+% \iffalse
+%<*driver>
+\ProvidesFile{axessibilitylua.dtx}
+%</driver>
+%<package>\NeedsTeXFormat{LaTeX2e}
+%<package>\ProvidesPackage{axessibilitylua}
+%<*package>
+  [2026/12/11 v0.1 Readable mathematics in PDF with LuaLaTeX (ActualText)]
+%</package>
+%<*driver>
+\documentclass{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\newcommand{\pkg}[1]{\textsf{#1}}
+\newcommand{\file}[1]{\texttt{#1}}
+\begin{document}
+  \DocInput{axessibilitylua.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{axessibilitylua.dtx}
+%
+% \title{The \pkg{axessibilitylua} package\thanks{This document corresponds to
+%   \pkg{axessibilitylua}~\fileversion, dated~\filedate.}}
+% \author{FIRSTNAME LASTNAME \\ \texttt{EMAIL}}
+% \date{\filedate}
+% \maketitle
+%
+% \begin{abstract}
+% \pkg{axessibilitylua} makes the mathematics of a \LaTeX{} document readable
+% by assistive technologies, without tagging the whole document. Every
+% formula is wrapped in a PDF marked-content span whose \texttt{/ActualText}
+% entry holds the \LaTeX{} source of the formula, so a screen reader (or a
+% copy and paste) finds the formula's code instead of a jumble of glyphs. It
+% is a Lua\LaTeX-only derivative of the \pkg{axessibility} package (its
+% \texttt{accsupp} branch).
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+%
+% Mathematics in a PDF produced by \TeX{} is a set of glyphs placed by
+% position: a fraction is a numerator, a bar and a denominator, with no
+% indication that they belong together. Screen readers cannot rebuild the
+% formula from them. The \pkg{axessibility} package of Capietto, Coriasco
+% and others solves this by attaching to each formula an \emph{alternative
+% text} that contains its \LaTeX{} source. It offers two methods: one based
+% on \pkg{tagpdf} (tagged PDF) and one based on \pkg{accsupp}
+% (\texttt{/ActualText} spans).
+%
+% This package keeps the \pkg{accsupp} method only, and adapts it to
+% Lua\LaTeX. It was written for a textbook typeset with a custom class that
+% cannot use the native tagging of recent \LaTeX{} kernels
+% (\verb|\DocumentMetadata|), because it relies on packages such as
+% \pkg{enumitem}.
+%
+% \section{User guide}
+%
+% \subsection{Requirements}
+%
+% \begin{itemize}
+% \item Lua\LaTeX{}. With any other engine the package stops with an error.
+% \item \pkg{amsmath} and \pkg{accsupp} (loaded by the package),
+%   \pkg{iftex}.
+% \item A \LaTeX{} kernel from 2021 or later (the package uses the
+%   \verb|\AddToHook| interface). It has been tested with \TeX{}~Live~2023.
+% \end{itemize}
+%
+% \subsection{Loading the package}
+%
+% \begin{verbatim}
+% \usepackage{axessibilitylua}
+% \end{verbatim}
+%
+% That is all. The package may be loaded before or after \pkg{unicode-math};
+% it does not load \pkg{amssymb}, which clashes with \pkg{unicode-math}.
+%
+% \subsection{Options}
+%
+% \begin{description}
+% \item[\texttt{nodollars}] Do not treat \verb|$...$| and \verb|$$...$$|
+%   (see Section~\ref{sec:dollars}).
+% \item[\texttt{accsupp}] Accepted for compatibility with the original
+%   package, and ignored.
+% \item[\texttt{tagpdf}] Not supported: gives an error.
+% \end{description}
+%
+% \subsection{What is labelled}
+%
+% The following constructions get an \texttt{/ActualText} entry:
+%
+% \begin{itemize}
+% \item \verb|\( ... \)|, \verb|\[ ... \]|;
+% \item \verb|$ ... $| and \verb|$$ ... $$| (see below);
+% \item the environments \texttt{equation}, \texttt{align},
+%   \texttt{alignat}, \texttt{xalignat}, \texttt{xxalignat},
+%   \texttt{flalign}, \texttt{gather} and \texttt{multline}, and their
+%   starred versions.
+% \end{itemize}
+%
+% Environments nested in a labelled formula (\texttt{cases},
+% \texttt{split}, \texttt{aligned}, \dots) are part of the text of the outer
+% formula. A formula inside another labelled formula (for instance
+% \verb|\(y\)| inside \verb|\text{}| in an \texttt{align}) is not labelled
+% again: nested spans are not read reliably by PDF readers, and the outer
+% text already contains the inner code.
+%
+% \subsection{The text stored in the PDF}
+%
+% The text is the source of the formula, normalized:
+%
+% \begin{itemize}
+% \item it is UTF-16BE, so accented letters and any Unicode character are
+%   correct (also outside the Basic Multilingual Plane);
+% \item macros are \emph{not} expanded: \verb|\R| stays \verb|\R|;
+% \item the space that \TeX{} adds after a control word is kept only where
+%   it is needed: \verb|\alpha x| and \verb|\alpha + \beta| keep it, while
+%   \verb|\frac{b}{a}|, \verb|\epsilon^2|, \verb|f(\epsilon)| and
+%   \verb|\to,| do not get one before a brace, \verb|^|, \verb|_|,
+%   punctuation or a bracket; leading, trailing and repeated spaces are
+%   removed.
+% \end{itemize}
+%
+% \subsection{Dollar signs}\label{sec:dollars}
+%
+% From |\begin{document}|, the character \verb|$| is made active: |$...$| is
+% processed as |\(...\)| and |$$...$$| as |\[...\]|. All formulas get the same
+% text, whatever the notation.
+%
+% Consequences:
+% \begin{itemize}
+% \item Macros defined \emph{in the preamble} with |$...$| are not labelled
+%   (use |\(...\)|, or define them in the document body).
+% \item Inside \texttt{tikzpicture} the \verb|$| goes back to normal, because
+%   TikZ's \texttt{calc} library uses it as a delimiter. Math in nodes is not
+%   labelled there: write |\(x^2\)|.
+% \item As with |\(|, the formula is read as a delimited argument, so a
+%   blank line inside it is an error.
+% \end{itemize}
+%
+% Use the option \texttt{nodollars} to leave \verb|$| alone.
+%
+% \subsection{Known limitations}
+%
+% \begin{itemize}
+% \item The stored text is \LaTeX{} code, not speech: it is the reader's
+%   (or a future processing step's) job to read it aloud.
+% \item The span of a multi-line environment starts before the display, and
+%   the original package already added some vertical space before
+%   \texttt{align}.
+% \item The package has not been validated with screen readers. Check with
+%   yours.
+% \item Text extraction tools differ: \texttt{pdftotext} honours
+%   \texttt{/ActualText} but places the replacement according to the
+%   original glyphs, so tall formulas can move the text or add spaces
+%   before punctuation. Use \file{axess\_compila.py} (see below) to read the
+%   strings actually stored.
+% \end{itemize}
+%
+% \subsection{Checking a document}
+%
+% The script \file{scripts/axess\_compila.py} compiles every \file{.tex} file
+% of the current directory with Lua\LaTeX{} and writes, for each
+% \file{name.tex}, \file{name.pdf}, \file{name.txt} (\texttt{pdftotext -raw})
+% and \file{name-formulas.txt}, with one stored text per line.
+% With \texttt{--check} it compares \file{name-formulas.txt} with
+% \file{expected/name-formulas.txt}; with \texttt{--update} it rewrites the
+% expected files. The \file{test} directory contains the test documents.
+%
+% \subsection{Relation to \pkg{axessibility}}
+%
+% The \LaTeX{} code of the environments comes from the \pkg{accsupp} branch
+% of \pkg{axessibility}. The changes are:
+%
+% \begin{itemize}
+% \item Lua\LaTeX{} only; the \pkg{tagpdf} branch, \pkg{xstring},
+%   \pkg{amssymb} and the \verb|\pdf...| compatibility definitions
+%   are gone;
+% \item the text is written in UTF-16BE (the original used a PDFDocEncoding
+%   escape string, which turned \verb|\text{è}| into ``Ã¨'');
+% \item the formula text is no longer obtained by skipping a fixed number of
+%   spaces in the collected body, which broke when the layout of the source
+%   changed; the environment start code is passed separately instead;
+% \item the text is normalized (see above);
+% \item \verb|$...$| and \verb|$$...$$| are supported;
+% \item formulas inside formulas are not labelled twice;
+% \item the \verb|/S/Span| key is explicitly written.
+% \end{itemize}
+%
+% The names of the macros defined by the original package that are not
+% needed any more (\verb|\wrap|, \verb|\wrapml|, \verb|\auxiliaryspace|)
+% have been removed. This is a modified version of the original work under
+% the LPPL and carries a different name, as the licence requires. The
+% original is available on CTAN as \pkg{axessibility}.
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% The package consists of a \TeX{} part (the \file{.sty}) and a small Lua
+% module (the \file{.lua}), both generated from this file.
+%
+% \subsection{The Lua module}
+%
+% The module has two jobs, both on the text that \verb|\detokenize|
+% returns: |clean| normalizes the spaces, and |utf16hex| encodes the result
+% as a PDF hexadecimal string with a byte-order mark. |makehex| connects
+% them to \TeX{}: it reads the macro called |src| and defines the macro called
+% |dst| as the hexadecimal string.
+%
+% The module is a table stored in the global |axessibilitylua|.
+%
+%<*lua>
+%    \begin{macrocode}
+-- axessibilitylua.lua
+-- Part of the axessibilitylua package (LPPL 1.3 or later).
+-- Generated from axessibilitylua.dtx. Do not edit.
+
+axessibilitylua = axessibilitylua or {}
+local M = axessibilitylua
+%    \end{macrocode}
+%
+% |clean| scans the string once. A control word is a backslash followed by
+% letters; \TeX{}'s \verb|\detokenize| always writes one space after it. That
+% space is kept only if what follows could be read as part of the name
+% (a letter) or if it separates the word from something that needs the space
+% (everything except the characters in |drops|). Control symbols (a
+% backslash and one non-letter, e.g. |\\| or |\,|) are copied as they are.
+% Runs of spaces collapse to one and the result has no trailing space.
+%
+%    \begin{macrocode}
+local drops = '{}^_,.;&()[]|!'
+
+local function clean(s)
+  local out, k, last = {}, 0, ''
+  local function put(x)
+    k = k + 1
+    out[k] = x
+    last = x
+  end
+  local i, n = 1, #s
+  while i <= n do
+    local c = s:sub(i, i)
+    if c == '\\' then
+      local d = s:sub(i + 1, i + 1)
+      if d:find('^[A-Za-z]$') then
+        local j = i + 1
+        while s:sub(j + 1, j + 1):find('^[A-Za-z]$') do j = j + 1 end
+        put(s:sub(i, j))
+        if s:sub(j + 1, j + 1) == ' ' then
+          local nx = s:sub(j + 2, j + 2)
+          if nx ~= '' and not drops:find(nx, 1, true) then put(' ') end
+          i = j + 2
+        else
+          i = j + 1
+        end
+      else
+        put(s:sub(i, i + 1))
+        i = i + 2
+      end
+    elseif c == ' ' then
+      if last ~= ' ' and k > 0 then put(' ') end
+      i = i + 1
+    else
+      put(c)
+      i = i + 1
+    end
+  end
+  s = table.concat(out)
+  local b = #s
+  while b > 0 and s:sub(b, b) == ' ' do b = b - 1 end
+  return s:sub(1, b)
+end
+%    \end{macrocode}
+%
+% |utf16hex| turns a UTF-8 string into UTF-16BE, in hexadecimal, preceded by
+% the byte-order mark \texttt{FEFF}. Characters above \texttt{FFFF} become a
+% surrogate pair. An empty string gives only the mark.
+%
+%    \begin{macrocode}
+local function utf16hex(s)
+  local t = {'FEFF'}
+  for _, c in utf8.codes(s) do
+    if c < 0x10000 then
+      t[#t + 1] = string.format('%04X', c)
+    else
+      c = c - 0x10000
+      t[#t + 1] = string.format('%04X', 0xD800 + (c >> 10))
+      t[#t + 1] = string.format('%04X', 0xDC00 + (c & 0x3FF))
+    end
+  end
+  return table.concat(t)
+end
+%    \end{macrocode}
+%
+% |makehex(src, dst)| is called from \TeX{} with two macro names (without the
+% backslash). The new definition is local to the current group, as an
+% ordinary \verb|\def| would be.
+%
+%    \begin{macrocode}
+function M.makehex(src, dst)
+  token.set_macro(dst, utf16hex(clean(token.get_macro(src) or '')))
+end
+%    \end{macrocode}
+%</lua>
+%
+% \subsection{Preliminaries}
+%
+%<*package>
+%    \begin{macrocode}
+\RequirePackage{iftex}
+\ifLuaTeX\else
+  \PackageError{axessibilitylua}{LuaLaTeX is required}{%
+    This package works only with LuaLaTeX. Compile with lualatex.}%
+  \expandafter\endinput
+\fi
+%    \end{macrocode}
+%
+% If the engine is not Lua\TeX{}, the error is reported and the file is
+% closed at once: \verb|\expandafter| removes the \verb|\fi| first, so the
+% rest of the file is not read.
+%
+% \subsubsection{Options}
+%
+% |\ifax@dollars| is true when |$| must be handled (the default).
+%
+%    \begin{macrocode}
+\newif\ifax@dollars \ax@dollarstrue
+\DeclareOption{nodollars}{\ax@dollarsfalse}
+\DeclareOption{accsupp}{}
+\DeclareOption{tagpdf}{%
+  \PackageError{axessibilitylua}{Option tagpdf not supported}{%
+    Only the accsupp method is available in axessibilitylua.}}
+\ProcessOptions\relax
+%    \end{macrocode}
+%
+% \subsubsection{Packages and the Lua module}
+%
+% |\RequirePackage{amsmath}| is needed for the environments we redefine.
+% \pkg{accsupp} provides |\BeginAccSupp| and |\EndAccSupp|.
+%
+% The Lua module is searched both as a Lua file and as a \TeX{} input, so
+% it is found next to the document, in a \verb|tex/lualatex| directory of
+% the \TeX{} tree, and in the usual Lua directories.
+%
+%    \begin{macrocode}
+\RequirePackage{amsmath}
+\RequirePackage{accsupp}
+
+\directlua{
+  local f = kpse.find_file('axessibilitylua.lua', 'lua')
+         or kpse.find_file('axessibilitylua.lua', 'tex')
+  if not f then
+    error('axessibilitylua.lua not found')
+  end
+  dofile(f)
+}
+
+\makeatletter
+%    \end{macrocode}
+%
+% \subsection{Support code}
+%
+% \begin{macro}{\@macronestedifalign}
+% \begin{macro}{\@macronestedifmultline}
+% These two macros come from the original package. They contain the part of
+% the end code of \texttt{align} and \texttt{multline} that depends on
+% whether the environment is nested in \texttt{gather}.
+%
+%    \begin{macrocode}
+\long\def\@macronestedifalign{%
+  \ifingather@
+    \restorealignstate@
+    \egroup
+    \nonumber
+    \ifnum0=`{\fi\iffalse}\fi
+  \else
+    $$%
+  \fi
+}
+
+\long\def\@macronestedifmultline{%
+  \iftagsleft@ \@xp\lendmultline@ \else \@xp\rendmultline@ \fi
+}
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+%
+% \begin{macro}{\BeginAccSupp}
+% \pkg{accsupp}'s |\BeginAccSupp| is redefined to write the |/S/Span| key,
+% which the PDF specification requires for a marked-content span.
+%
+%    \begin{macrocode}
+\renewcommand*{\BeginAccSupp}[1]{%
+  \begingroup
+    \setkeys{ACCSUPP}{#1}%
+    \edef\ACCSUPP@span{%
+      /S/Span<<%
+        \ifx\ACCSUPP@Lang\relax
+        \else
+          /Lang\ACCSUPP@Lang
+        \fi
+        \ifx\ACCSUPP@Alt\relax
+        \else
+          /Alt\ACCSUPP@Alt
+        \fi
+        \ifx\ACCSUPP@ActualText\relax
+        \else
+          /ActualText\ACCSUPP@ActualText
+        \fi
+        \ifx\ACCSUPP@E\relax
+        \else
+          /E\ACCSUPP@E
+        \fi
+      >>%
+    }%
+    \ACCSUPP@bdc
+    \ACCSUPP@space
+  \endgroup
+}
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{Collecting and labelling a formula}
+%
+% The environments are redefined so that their body is collected with
+% amsmath's |\collect@body| and handed to |\ax@wrap| or |\ax@wrapn|. Anything
+% an environment must do before its body (for instance |\start@align|) is
+% \emph{not} part of the collected body; it is stored in |\ax@start| and
+% executed by the wrapper, after |\BeginAccSupp|. This keeps the start code
+% out of the text stored in the PDF.
+%
+% \begin{macro}{\ax@start}
+% \begin{macro}{\ifax@in}
+% |\ax@start| holds the start code of the environment being collected. It is
+% empty otherwise. |\ifax@in| is true inside a formula that is already
+% labelled, and prevents nested labelling.
+%
+%    \begin{macrocode}
+\let\ax@start\@empty
+\newif\ifax@in
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+%
+% \begin{macro}{\ax@collect}
+% |\ax@collect|\marg{wrapper}\marg{start code} stores the start code and
+% starts collecting the body. The wrapper will receive the body as its
+% argument.
+%
+%    \begin{macrocode}
+\newcommand*{\ax@collect}[2]{\def\ax@start{#2}\collect@body#1}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ax@dowrap}
+% |\ax@dowrap|\marg{start code}\marg{body} does the work. It first empties
+% |\ax@start| and sets |\ifax@in| (both local to the environment group, so
+% formulas nested in the body do not repeat the start code and are not
+% labelled). It then stores the detokenized body in |\ax@str|, asks Lua for
+% the hexadecimal text in |\ax@hex|, opens the span, typesets the start code
+% and the body, and closes the span.
+%
+%    \begin{macrocode}
+\long\def\ax@dowrap#1#2{%
+  \let\ax@start\@empty
+  \ax@intrue
+  \edef\ax@str{\detokenize{#2}}%
+  \directlua{axessibilitylua.makehex('ax@str', 'ax@hex')}%
+  \BeginAccSupp{method=hex,ActualText=\ax@hex}%
+  #1#2%
+  \EndAccSupp{}}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ax@wrap}
+% The ordinary wrapper: passes the stored start code (expanded once) and
+% the body to |\ax@dowrap|.
+%
+%    \begin{macrocode}
+\long\def\ax@wrap#1{%
+  \expandafter\ax@dowrap\expandafter{\ax@start}{#1}}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ax@wrapn}
+% \begin{macro}{\ax@wrapn@}
+% The environments \texttt{alignat}, \texttt{xalignat} and
+% \texttt{xxalignat} take the number of columns as an argument, which
+% \emph{follows} the start code: the collected body begins with |{n}|.
+% |\ax@wrapn| splits it off and appends it to the start code, so that |{n}|
+% does not appear in the stored text.
+%
+%    \begin{macrocode}
+\long\def\ax@wrapn#1{\ax@wrapn@#1\ax@nil}
+\long\def\ax@wrapn@#1#2\ax@nil{%
+  \expandafter\ax@dowrap\expandafter{\ax@start{#1}}{#2}}
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+%
+% \subsection{Inline and display formulas}
+%
+% \begin{macro}{ax@inline}
+% The internal environment \texttt{ax@inline} typesets an in-line formula. It
+% opens math mode, collects the body (unless the formula is nested in
+% another labelled one, in which case |\ax@next| gobbles the wrapper and its
+% empty start code), and closes math mode at the end. The check on |\ifmmode|
+% is copied from \LaTeX{}'s definition of |\(|.
+%
+%    \begin{macrocode}
+\newenvironment{ax@inline}{%
+  \relax\ifmmode\@badmath\else$\fi
+  \ifax@in \let\ax@next\@gobbletwo \else \let\ax@next\ax@collect \fi
+  \ax@next\ax@wrap{}}{%
+  \relax\ifmmode\ifinner$\else\@badmath\fi\else\@badmath\fi}
+\protected\def\(#1\){\begin{ax@inline}#1\end{ax@inline}}
+%    \end{macrocode}
+% \end{macro}
+%
+% The |\protected| prefix keeps |\(| from being expanded in moving
+% arguments and in |\edef|s.
+%
+% \begin{macro}{equation}
+% \begin{macro}{equation*}
+% The two single-line environments: as in amsmath, with the body collected
+% by |\ax@collect|.
+%
+%    \begin{macrocode}
+\renewenvironment{equation}{%
+  \incr@eqnum
+  \mathdisplay@push
+  \st@rredfalse \global\@eqnswtrue
+  \mathdisplay{equation}%
+  \ax@collect\ax@wrap{}}{%
+  \endmathdisplay{equation}%
+  \mathdisplay@pop
+  \ignorespacesafterend
+}
+
+\renewenvironment{equation*}{%
+  \mathdisplay@push
+  \st@rredtrue \global\@eqnswfalse
+  \mathdisplay{equation*}%
+  \ax@collect\ax@wrap{}}{%
+  \endmathdisplay{equation*}%
+  \mathdisplay@pop
+  \ignorespacesafterend
+}
+
+\protected\def\[#1\]{\begin{equation*}#1\end{equation*}}
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+%
+% \subsection{Multi-line environments}
+%
+% Each environment is amsmath's definition with its start code passed to
+% |\ax@collect|. The end code is amsmath's, except that |align|, |gather|
+% and |multline| carry the nested-in-|gather| handling of the original
+% package, and the starred versions call the end code of the unstarred
+% ones. Environments that take a column count use |\ax@wrapn|.
+%
+%    \begin{macrocode}
+\renewenvironment{align}{%
+  \ax@collect\ax@wrap{\start@align\@ne\st@rredfalse\m@ne}
+}{%
+  \math@cr \black@\totwidth@
+  \egroup
+  \@macronestedifalign
+  \ignorespacesafterend
+}
+\renewenvironment{align*}{%
+  \ax@collect\ax@wrap{\start@align\@ne\st@rredtrue\m@ne}
+}{\endalign}
+
+\renewenvironment{alignat}{%
+  \ax@collect\ax@wrapn{\start@align\z@\st@rredfalse}
+}{\endalign}
+\renewenvironment{alignat*}{%
+  \ax@collect\ax@wrapn{\start@align\z@\st@rredtrue}
+}{\endalign}
+
+\renewenvironment{xalignat}{%
+  \ax@collect\ax@wrapn{\start@align\@ne\st@rredfalse}
+}{\endalign}
+\renewenvironment{xalignat*}{%
+  \ax@collect\ax@wrapn{\start@align\@ne\st@rredtrue}
+}{\endalign}
+\renewenvironment{xxalignat}{%
+  \ax@collect\ax@wrapn{\start@align\tw@\st@rredtrue}
+}{\endalign}
+
+\renewenvironment{flalign}{%
+  \ax@collect\ax@wrap{\start@align\tw@\st@rredfalse\m@ne}
+}{\endalign}
+\renewenvironment{flalign*}{%
+  \ax@collect\ax@wrap{\start@align\tw@\st@rredtrue\m@ne}
+}{\endalign}
+
+\renewenvironment{gather}{%
+  \ax@collect\ax@wrap{\start@gather\st@rredfalse}
+}{%
+  \math@cr \black@\totwidth@ \egroup
+  $$\ignorespacesafterend
+}
+\renewenvironment{gather*}{%
+  \ax@collect\ax@wrap{\start@gather\st@rredtrue}
+}{\endgather}
+
+\renewenvironment{multline}{%
+  \ax@collect\ax@wrap{\start@multline\st@rredfalse}
+}{%
+  \@macronestedifmultline
+  \ignorespacesafterend
+}
+\renewenvironment{multline*}{%
+  \ax@collect\ax@wrap{\start@multline\st@rredtrue}
+}{\endmultline}
+%    \end{macrocode}
+%
+% \subsection{Dollar signs}
+%
+% The character |$| is made active at the beginning of the document, so that
+% definitions in the preamble (including those of other packages) keep their
+% ordinary math shift tokens. The definitions are made in a group where |$|
+% is active, and are global.
+%
+% \begin{macro}{\ax@dollar}
+% \begin{macro}{\ax@dol}
+% \begin{macro}{\ax@inl}
+% \begin{macro}{\ax@display}
+% |\ax@dollar| is the meaning of the active |$|. It looks at the next token
+% without consuming it (|\futurelet|). If it is another |$| the formula is a
+% display: |\ax@display| reads up to |$$| and passes the body to |\[|.
+% Otherwise |\ax@inl| reads up to the next |$| and passes the body to |\(|.
+% |\ax@dollar| is |\protected| so it is not expanded when written to files
+% (for instance in section titles that go to the table of contents).
+%
+% \begin{macro}{\ax@dollarsOn}
+% |\ax@dollarsOn| activates the character, and is executed
+% at the beginning of the document. It lets |$| be |\ax@dollar|.
+%
+%    \begin{macrocode}
+\ifax@dollars
+  \begingroup
+    \catcode`\$=\active
+    \gdef\ax@dollarsOn{%
+      \catcode`\$=\active
+      \let$\ax@dollar}%
+    \protected\gdef\ax@dollar{\futurelet\ax@tok\ax@dol}%
+    \gdef\ax@dol{%
+      \ifx\ax@tok$\expandafter\ax@display\else\expandafter\ax@inl\fi}%
+    \gdef\ax@inl#1${\(#1\)}%
+    \gdef\ax@display$#1$${\[#1\]}%
+  \endgroup
+  \AtBeginDocument{\ax@dollarsOn}
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+% \end{macro}
+% \end{macro}
+% \end{macro}
+%
+% Inside |tikzpicture| the character returns to its normal meaning. TikZ's
+% \texttt{calc} library parses coordinates such as |($(A)!0.5!(B)$)| with
+% |$| as an ordinary delimiter, which would not match the active
+% character. The hook does nothing if \pkg{tikz} is not used.
+%
+%    \begin{macrocode}
+  \AddToHook{env/tikzpicture/begin}{\catcode`\$=3 }
+\fi
+\makeatother
+%    \end{macrocode}
+%</package>
+%
+% \subsection{Version history}
+%
+% \begin{description}
+% \item[v0.1 (2026/12/11)] First release, derived from \pkg{axessibility}.
+% \end{description}
+%
+% \Finale
+\endinput

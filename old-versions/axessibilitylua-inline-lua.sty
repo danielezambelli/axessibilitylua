@@ -1,0 +1,347 @@
+%%
+%% This is file `axessibilitylua.sty'.
+%%
+%% MODIFIED VERSION of `axessibility.sty' (ramo `accsupp'), adattata a
+%% LuaLaTeX e rinominata come richiesto dalla LPPL.
+%%
+%% Modifiche rispetto all'originale:
+%%   - funziona solo con LuaLaTeX (con altri motori si ferma con un errore);
+%%   - rimosso il ramo `tagpdf' e l'uso di \pdfcompresslevel,
+%%     \pdfgentounicode, \input{glyphtounicode}, xstring e amssymb;
+%%   - l'ActualText e' scritto in UTF-16BE (esadecimale), cosi' le lettere
+%%     accentate sono corrette;
+%%   - il testo delle formule non si ricava piu' contando gli spazi del
+%%     codice raccolto da \collect@body: il codice di inizio dell'ambiente
+%%     e' passato a parte (\ax@start) e non finisce nell'ActualText;
+%%   - \BeginAccSupp e' ridefinito con /S/Span.
+%%
+%% The original source files were:
+%%
+%% axessibility.dtx
+%%
+%%  Copyright (C) 2018, 2019, 2020 by
+%%  Anna Capietto, Sandro Coriasco, Boris Doubrov, Alexander Koslovski,
+%%  Tiziana Armano, Nadir Murru, Dragan Ahmetovic, Cristian Bernareggi
+%%
+%%  Based on accsupp and tagpdf
+%%
+%%  This work consists of the main source files axessibility.dtx and axessibility.lua,
+%%  and the derived files
+%%    axessibility.ins, axessibility.sty, axessibility.pdf, README,
+%%    axessibilityExampleSingleLineT.tex, axessibilityExampleSingleLineA.tex,
+%%    axessibilityExampleAlignT.tex, axessibilityExampleAlignA.tex
+%%
+%%  This work may be distributed and/or modified under the
+%%  conditions of the LaTeX Project Public License, either version 1.3
+%%  of this license or (at your option) any later version.
+%%  The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%%  and version 1.3 or later is part of all distributions of LaTeX
+%%  version 2005/12/01 or later.
+%%
+%%  This work has the LPPL maintenance status `maintained'.
+%%
+%%  The Current Maintainer of the original work is
+%%                Sandro Coriasco
+%%
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{axessibilitylua}[2026/12/11 axessibility per LuaLaTeX (solo accsupp)]
+
+\RequirePackage{iftex}
+\ifLuaTeX\else
+  \PackageError{axessibilitylua}{LuaLaTeX is required}{%
+    This package works only with LuaLaTeX. Compile with lualatex.}%
+  \expandafter\endinput
+\fi
+
+% L'opzione `accsupp' resta accettata per compatibilita', ma non fa nulla.
+\newif\ifax@dollars \ax@dollarstrue
+\DeclareOption{nodollars}{\ax@dollarsfalse}
+\DeclareOption{accsupp}{}
+\DeclareOption{tagpdf}{%
+  \PackageError{axessibilitylua}{Option tagpdf not supported}{%
+    Only the accsupp method is available in axessibilitylua.}}
+\ProcessOptions\relax
+
+\RequirePackage{amsmath}
+\RequirePackage{accsupp}
+
+\makeatletter
+
+%%%
+%%% Codice di amsmath usato nelle chiusure degli ambienti
+%%%
+\long\def\@macronestedifalign{%
+  \ifingather@
+    \restorealignstate@
+    \egroup
+    \nonumber
+    \ifnum0=`{\fi\iffalse}\fi
+  \else
+    $$%
+  \fi
+}
+
+\long\def\@macronestedifmultline{%
+  \iftagsleft@ \@xp\lendmultline@ \else \@xp\rendmultline@ \fi
+}
+
+%%%
+%%% \BeginAccSupp con /S/Span
+%%%
+\renewcommand*{\BeginAccSupp}[1]{%
+  \begingroup
+    \setkeys{ACCSUPP}{#1}%
+    \edef\ACCSUPP@span{%
+      /S/Span<<%
+        \ifx\ACCSUPP@Lang\relax
+        \else
+          /Lang\ACCSUPP@Lang
+        \fi
+        \ifx\ACCSUPP@Alt\relax
+        \else
+          /Alt\ACCSUPP@Alt
+        \fi
+        \ifx\ACCSUPP@ActualText\relax
+        \else
+          /ActualText\ACCSUPP@ActualText
+        \fi
+        \ifx\ACCSUPP@E\relax
+        \else
+          /E\ACCSUPP@E
+        \fi
+      >>%
+    }%
+    \ACCSUPP@bdc
+    \ACCSUPP@space
+  \endgroup
+}
+
+%%%
+%%% Da testo UTF-8 a stringa esadecimale UTF-16BE (con BOM).
+%%% Attenzione: dentro \directlua il carattere % e' un commento TeX e #
+%%% un parametro, quindi qui non si usano ne' % ne' # ne' commenti Lua.
+%%%
+\directlua{
+  function axclean(s)
+    local bs = string.char(92)
+    local drops = '{}^_,.;&()[]|!'
+    local out, k, last = {}, 0, ''
+    local function put(x)
+      k = k + 1
+      out[k] = x
+      last = x
+    end
+    local i, n = 1, s:len()
+    while i <= n do
+      local c = s:sub(i, i)
+      if c == bs then
+        local d = s:sub(i + 1, i + 1)
+        if d:find('[A-Za-z]') then
+          local j = i + 1
+          while s:sub(j + 1, j + 1):find('[A-Za-z]') do j = j + 1 end
+          put(s:sub(i, j))
+          if s:sub(j + 1, j + 1) == ' ' then
+            local nx = s:sub(j + 2, j + 2)
+            if nx ~= '' and not drops:find(nx, 1, true) then put(' ') end
+            i = j + 2
+          else
+            i = j + 1
+          end
+        else
+          put(s:sub(i, i + 1))
+          i = i + 2
+        end
+      elseif c == ' ' then
+        if last ~= ' ' and k > 0 then put(' ') end
+        i = i + 1
+      else
+        put(c)
+        i = i + 1
+      end
+    end
+    s = table.concat(out)
+    local b = s:len()
+    while b > 0 and s:sub(b, b) == ' ' do b = b - 1 end
+    return s:sub(1, b)
+  end
+  function axhex(s)
+    s = axclean(s)
+    if s == '' then return 'FEFF' end
+    local t = {'FEFF'}
+    local hx = '0123456789ABCDEF'
+    local function w(n)
+      local r = ''
+      for i = 1, 4 do
+        local d = n - (n // 16) * 16
+        r = hx:sub(d + 1, d + 1) .. r
+        n = n // 16
+      end
+      return r
+    end
+    for _, c in utf8.codes(s) do
+      if c < 65536 then
+        table.insert(t, w(c))
+      else
+        c = c - 65536
+        table.insert(t, w(55296 + c // 1024))
+        table.insert(t, w(56320 + (c - (c // 1024) * 1024)))
+      end
+    end
+    return table.concat(t)
+  end
+}
+
+%%%
+%%% Il cuore del pacchetto.
+%%%
+%%% Gli ambienti chiamano \ax@collect{<macro>}{<codice di inizio>}:
+%%%   <macro> e' \ax@wrap o \ax@wrapn (quest'ultimo per alignat e simili,
+%%%   dove il corpo inizia con l'argomento {n});
+%%%   <codice di inizio> (\start@align...) e' eseguito subito dopo
+%%%   \BeginAccSupp, ma non entra nell'ActualText.
+%%%
+\let\ax@start\@empty
+\newif\ifax@in % vero dentro una formula gia' etichettata
+
+\newcommand*{\ax@collect}[2]{\def\ax@start{#2}\collect@body#1}
+
+% #1 = codice di inizio (gia' espanso), #2 = corpo
+\long\def\ax@dowrap#1#2{%
+  \let\ax@start\@empty % cosi' formule annidate non lo ripetono
+  \ax@intrue
+  \edef\ax@str{\detokenize{#2}}%
+  \directlua{token.set_macro('ax@hex', axhex(token.get_macro('ax@str')))}%
+  \BeginAccSupp{method=hex,ActualText=\ax@hex}%
+  #1#2%
+  \EndAccSupp{}}
+
+\long\def\ax@wrap#1{%
+  \expandafter\ax@dowrap\expandafter{\ax@start}{#1}}
+
+% corpo del tipo {n}...: alignat, xalignat, xxalignat
+\long\def\ax@wrapn#1{\ax@wrapn@#1\ax@nil}
+\long\def\ax@wrapn@#1#2\ax@nil{%
+  \expandafter\ax@dowrap\expandafter{\ax@start{#1}}{#2}}
+
+%%%
+%%% Formule in linea \( \) e fuori testo \[ \]
+%%%
+\newenvironment{ax@inline}{%
+  \relax\ifmmode\@badmath\else$\fi
+  % una formula dentro un'altra gia' etichettata resta senza etichetta
+  \ifax@in \let\ax@next\@gobbletwo \else \let\ax@next\ax@collect \fi
+  \ax@next\ax@wrap{}}{%
+  \relax\ifmmode\ifinner$\else\@badmath\fi\else\@badmath\fi}
+\protected\def\(#1\){\begin{ax@inline}#1\end{ax@inline}}
+
+\renewenvironment{equation}{%
+  \incr@eqnum
+  \mathdisplay@push
+  \st@rredfalse \global\@eqnswtrue
+  \mathdisplay{equation}%
+  \ax@collect\ax@wrap{}}{%
+  \endmathdisplay{equation}%
+  \mathdisplay@pop
+  \ignorespacesafterend
+}
+
+\renewenvironment{equation*}{%
+  \mathdisplay@push
+  \st@rredtrue \global\@eqnswfalse
+  \mathdisplay{equation*}%
+  \ax@collect\ax@wrap{}}{%
+  \endmathdisplay{equation*}%
+  \mathdisplay@pop
+  \ignorespacesafterend
+}
+
+\protected\def\[#1\]{\begin{equation*}#1\end{equation*}}
+
+%%%
+%%% Ambienti a piu' righe
+%%%
+\renewenvironment{align}{%
+  \ax@collect\ax@wrap{\start@align\@ne\st@rredfalse\m@ne}
+}{%
+  \math@cr \black@\totwidth@
+  \egroup
+  \@macronestedifalign
+  \ignorespacesafterend
+}
+\renewenvironment{align*}{%
+  \ax@collect\ax@wrap{\start@align\@ne\st@rredtrue\m@ne}
+}{\endalign}
+
+\renewenvironment{alignat}{%
+  \ax@collect\ax@wrapn{\start@align\z@\st@rredfalse}
+}{\endalign}
+\renewenvironment{alignat*}{%
+  \ax@collect\ax@wrapn{\start@align\z@\st@rredtrue}
+}{\endalign}
+
+\renewenvironment{xalignat}{%
+  \ax@collect\ax@wrapn{\start@align\@ne\st@rredfalse}
+}{\endalign}
+\renewenvironment{xalignat*}{%
+  \ax@collect\ax@wrapn{\start@align\@ne\st@rredtrue}
+}{\endalign}
+\renewenvironment{xxalignat}{%
+  \ax@collect\ax@wrapn{\start@align\tw@\st@rredtrue}
+}{\endalign}
+
+\renewenvironment{flalign}{%
+  \ax@collect\ax@wrap{\start@align\tw@\st@rredfalse\m@ne}
+}{\endalign}
+\renewenvironment{flalign*}{%
+  \ax@collect\ax@wrap{\start@align\tw@\st@rredtrue\m@ne}
+}{\endalign}
+
+\renewenvironment{gather}{%
+  \ax@collect\ax@wrap{\start@gather\st@rredfalse}
+}{%
+  \math@cr \black@\totwidth@ \egroup
+  $$\ignorespacesafterend
+}
+\renewenvironment{gather*}{%
+  \ax@collect\ax@wrap{\start@gather\st@rredtrue}
+}{\endgather}
+
+\renewenvironment{multline}{%
+  \ax@collect\ax@wrap{\start@multline\st@rredfalse}
+}{%
+  \@macronestedifmultline
+  \ignorespacesafterend
+}
+\renewenvironment{multline*}{%
+  \ax@collect\ax@wrap{\start@multline\st@rredtrue}
+}{\endmultline}
+
+%%%
+%%% $...$ come \(...\) e $$...$$ come \[...\]
+%%%
+%%% `$' diventa un carattere attivo, ma solo da \begin{document}: le macro
+%%% definite nel preambolo con $...$ restano come sono (senza etichetta).
+%%% Dentro tikzpicture `$' torna normale, perche' la libreria calc lo usa
+%%% come delimitatore.
+%%%
+\ifax@dollars
+  \begingroup
+    \catcode`\$=\active
+    \gdef\ax@dollarsOn{%
+      \catcode`\$=\active
+      \let$\ax@dollar}%
+    \protected\gdef\ax@dollar{\futurelet\ax@tok\ax@dol}%
+    \gdef\ax@dol{\ifx\ax@tok$\expandafter\ax@display\else\expandafter\ax@inl\fi}%
+    \gdef\ax@inl#1${\(#1\)}%
+    \gdef\ax@display$#1$${\[#1\]}%
+  \endgroup
+  \AtBeginDocument{\ax@dollarsOn}
+  \AddToHook{env/tikzpicture/begin}{\catcode`\$=3 }
+\fi
+
+\makeatother
+\endinput
+%%
+%% End of file `axessibilitylua.sty'.

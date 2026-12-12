@@ -1,0 +1,38 @@
+% Test 7: Reversed loading order: unicode-math BEFORE axessibilitylua, so amsmath
+% is loaded by the package after unicode-math. Must give the same result as
+% test 1.
+% Compile with: lualatex
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\setmainfont{STIX Two Text}[
+    Ligatures=TeX,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic
+]
+\usepackage[math-style=ISO]{unicode-math}
+\setmathfont{STIX Two Math}
+\usepackage{axessibilitylua} % after unicode-math
+
+\begin{document}
+
+Given the equation \( a x^2 + bx + c= 0, a\neq 0 \),
+we have the following relations between its roots \( x_{1,2} \):
+
+\begin{align*}
+x_1+x_2 & = -\frac{b}{a},\\
+   x_1\cdot x_2 &= \phantom{-}\frac{c}{a}.
+\end{align*}
+
+The golden ratio is the number
+\[\frac{1 + \sqrt{5}}{2},\]
+that is the root larger in modulus of
+\begin{equation} x^2 - x - 1. \end{equation}
+It is usually defined as the ratio of two lengths \(a\) and \(b\) such that
+\begin{equation*} (a+b) : a = a : b. \end{equation*}
+Let \(x\) be the ratio \( \frac{a}{b} \), we have
+\( \frac{a+b}{a} = 1 + \frac{1}{x} \), from which we get \(x^2 = x + 1\).
+
+\end{document}

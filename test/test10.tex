@@ -1,0 +1,436 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Test 10: a real chapter, as a general check. Keep it last.
+%
+% Chapter of a course on non-standard analysis (Verona 2020).
+% Copyright 2020-24 Daniele Zambelli. English translation for the tests.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Compile with: lualatex
+\documentclass[a4paper, 12pt]{report}
+\usepackage[margin=20mm]{geometry}
+
+\RequirePackage{amsthm}
+\RequirePackage{cancel} % for simplifications
+
+\usepackage{fontspec}
+\setmainfont{STIX Two Text}[
+    Ligatures=TeX,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic
+]
+\usepackage{axessibilitylua}
+\usepackage[math-style=ISO]{unicode-math}
+\setmathfont{STIX Two Math}
+
+\RequirePackage{enumitem} % lists
+
+%========================
+% Definitions
+%========================
+
+% Number sets:
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Nz}{\mathbb{N}^0}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rz}{\mathbb{R}^0}
+\newcommand{\IR}{{}^*\mathbb{R}} % hyperreals
+\newcommand{\IN}{{}^*\mathbb{N}} % hypernaturals
+\newcommand{\IQ}{{}^*\mathbb{Q}} % hyperrationals
+\newcommand{\starf}[1][.2]{{}^*\hspace{-#1em}} % star functions
+
+% Variants of Greek letters:
+\renewcommand{\epsilon}{\varepsilon}
+
+% Delimiters:
+\newcommand{\paren}[1]{\left( #1 \right)}
+\newcommand{\bracket}[1]{\left[ #1 \right]}
+\newcommand{\curly}[1]{\left\{ #1 \right\}}
+\newcommand{\abs}[1]{\left \lvert #1 \right \rvert}
+
+% Systems, points:
+\newcommand{\point}[2]{\paren{#1;~#2}}
+\newcommand{\system}[1]{\left\{\begin{array}{lcl}#1\end{array}\right.}
+
+% Intervals (c = closed, o = open):
+\newcommand{\ivcc}[2]{\left[#1;~#2\right]}
+\newcommand{\ivoc}[2]{\left]#1;~#2\right]}
+\newcommand{\ivco}[2]{\left[#1;~#2\right[}
+\newcommand{\ivoo}[2]{\left]#1;~#2\right[}
+
+% Symbols with a space before and after:
+\newcommand{\sLRarrow}{~ \Leftrightarrow ~}
+\newcommand{\sRarrow}{~ \Rightarrow ~}
+\newcommand{\slrarrow}{~ \leftrightarrow ~}
+\newcommand{\srarrow}{~ \rightarrow ~}
+\newcommand{\sand}{~ \wedge ~}
+\newcommand{\sor}{~ \vee ~}
+\def \texte{\text{\quad and \quad}}
+\newcommand{\stext}[1]{~\text{#1}~}
+\newcommand{\sstext}[1]{\quad\text{#1}\quad}
+\def \qed {\qquad q.e.d.}
+
+% Operators for the hyperreals:
+\DeclareMathOperator{\st}{st}              % standard part
+\newcommand{\pst}[1]{\st \paren{#1}}       % standard part of
+
+%========================
+% Document
+%========================
+
+\begin{document}
+\begin{center}
+\Large{
+\textbf{Limits and didactic problems}}
+
+\emph{Daniele Zambelli}
+\end{center}
+
+\subsection*{The starting point}
+``I bring up again the problem I raised a few meetings ago.
+Consider the function <<\(1/x\)>> with <<\(x \in \Rz\)>>.
+The limit as <<\(x \to 0\)>> of <<\(1/x\)>> does not exist, neither in
+standard analysis nor in non-standard analysis.
+The right limit (+infinity) and the left limit (-infinity) are different;
+according to Keisler the two limits are not equal and therefore the limit
+does not exist. But, besides that, according to Keisler they do not exist
+simply because their standard parts do not exist (p.~122).
+If we consider the limit of <<\(1/x^2\)>> as <<\(x \to 0\)>>, again with
+<<\(x \in \Rz\)>>, in standard analysis the limit exists and is
+<<+infinity>> (understood as a process), while it does not exist as a
+number in non-standard analysis (p.~122).
+[\dots]''
+
+\subsection*{A step back}
+
+Let us widen our view a little and put the problem in context.
+\begin{enumerate} [noitemsep]
+\item
+Limits were invented to compute finite quantities (for instance the slope of
+a function at a point) without using \emph{infinitesimals} and
+\emph{infinites}.
+\item
+In computing derivatives and integrals we do not use infinite limits;
+these are useful in studying the behaviour of functions that have an
+asymptotic behaviour.
+\item
+Many topics in analysis can be treated without considering infinite limits.
+\item
+In standard analysis <<\(\infty\)>> denotes a behaviour and the symbol is
+used differently by different texts; indeed, unlike what is customary in all
+the rest of mathematics, often \(\infty \neq +\infty\).
+\item
+Limits give as a result the behaviour of a function near a point, and
+sometimes this behaviour can be indicated by a number, sometimes by another
+symbol.
+\end{enumerate}
+
+\subsection*{Finite limit at a finite point}
+
+In non-standard analysis we say that
+the limit of a function \(f(x)\) as \(x \to c\) is \(L\) if and only if
+\(L\) is a real number infinitely close to \(f(c + \epsilon)\) for every
+non-zero infinitesimal \(\epsilon\).
+\[\lim_{x \to c} f(x) = L \stext{ if } \forall x \approx c \stext{ and }
+x \neq c, f(x) \approx L\]
+Since the real number infinitely close to a hyperreal is exactly the
+standard part, we can write:
+\[\lim_{x \to c} f(x) = \pst{f(c + \epsilon)} \]
+
+\vspace{-1.5em}
+\begin{center}
+if the standard part exists and is always the same for every
+infinitesimal \(\epsilon \neq 0\).
+\end{center}
+
+\emph{Remarks}
+\begin{itemize}[nosep, left=0mm]
+\item
+The definition of limit only requires the concept of
+\emph{infinitely close}; its formulation with the standard part
+provides a method to \emph{compute} the limit.
+\item
+This definition is fine for finite limits, but it does not cover infinite
+limits: if \(f(c + \epsilon)\) is an infinite number
+\subitem there is no real number \(L \approx f(c + \epsilon)\);
+\subitem we cannot compute the standard part of \(f(c + \epsilon)\).
+\end{itemize}
+
+\subsection*{Infinite limit at a finite point}
+
+We can extend the non-standard definition of limit to include infinite
+limits as well.
+Using the infinity symbols with the same meaning they have in standard
+analysis, we can extend the definition of limit by adding the infinite limit:
+\[\lim_{x \to c} f(x) = -\infty \quad
+\stext{ if } f(c+\epsilon)
+\stext{ is a negative infinite for every infinitesimal } \epsilon \neq 0\]
+\[\lim_{x \to c} f(x) = +\infty \quad
+\stext{ if } f(c+\epsilon)
+\stext{ is a positive infinite for every infinitesimal } \epsilon \neq 0\]
+
+\vspace{1em}
+So we can first compute the (hyperreal) value of
+\(f(c+\epsilon)\) and then:
+
+\renewcommand{\labelitemii}{$\diamond$}
+
+\begin{itemize}
+\item
+if \(f(c+\epsilon)\) is \emph{finite} the limit is its standard part, if
+this does not depend on \(\epsilon\);
+\item
+if \(f(c+\epsilon)\) is \emph{infinite} the limit will be:
+  \begin{itemize} [nosep]
+  \item \(+\infty\) if, whatever the value of the infinitesimal
+    \(\epsilon\), \(f(x + \epsilon)\) is a positive infinite;
+  \item \(-\infty\) if, whatever the value of the infinitesimal
+    \(\epsilon\), \(f(x + \epsilon)\) is a negative infinite.
+  \end{itemize}
+\end{itemize}
+
+We can start by computing the value of the function at a point
+infinitely close to the point where we want to compute the limit.
+Then, depending on the value obtained, we apply the first or the second
+definition.
+
+Let us see a couple of examples.
+
+\vspace{1em}
+\textbf{First example}
+Study the behaviour of the function
+\(f(x) = \dfrac{x^2-4}{x^2+x-6}\)
+near \(2\).
+\begin{align*}
+f(2 + \epsilon) \stackrel{1}{=}
+\frac
+  {\paren{2+\epsilon}^2-4}
+  {\paren{2+\epsilon}^2+\paren{2+\epsilon}-6} \stackrel{2}{=}
+\frac
+  {\cancel{+4}+4\epsilon+\epsilon^2~\cancel{-4}}
+  {\cancel{+4}+4\epsilon+\epsilon^2~\cancel{+2}+\epsilon~\cancel{-6}}
+\stackrel{3}{=}
+\frac
+  {\cancel{\epsilon} \paren{4+\epsilon}}
+  {\cancel{\epsilon} \paren{5+\epsilon}}
+\end{align*}
+Since the value obtained is finite
+(the quotient of two finite non-infinitesimal numbers)
+we apply the definition of finite limit:
+\begin{align*}
+\lim_{x \to 2} \frac{x^2-4}{x^2+x-6} \stackrel{4}{=}
+\pst{\frac{4+\epsilon} {5+\epsilon}} \stackrel{5}{=}
+\frac{\pst{+4+\epsilon}}{\pst{+5+\epsilon}} \stackrel{6}{=} \frac{4}{5}
+\end{align*}
+Since the value obtained does not depend on \(\epsilon\),
+\(\dfrac{4}{5}\) is the required limit.
+\begin{enumerate} [nosep, left=0mm]
+\item we compute \(f(2+\epsilon)\);
+\item we get the ratio of two infinitesimals
+since all the non-infinitesimal terms cancel;
+\item we can factor out and cancel \(\epsilon\);
+\item we apply the definition of finite limit;
+\item the standard part of the fraction is equal to the ratio of the
+standard parts of numerator and denominator, since the denominator is not
+infinitesimal;
+\item the standard part of a real plus an infinitesimal is the real number
+itself and does not depend on the infinitesimal \(\epsilon\).
+\end{enumerate}
+
+\vspace{1em}
+\textbf{Second example}
+Study the behaviour of the function
+\(f(x) = \dfrac{-2x+6}{x-4}\)
+near \(4\).
+\[f(4 + \epsilon) =
+  \frac{-8 - 2 \epsilon + 6}{4 - \epsilon - 4} =
+  \frac{-2 - 2 \epsilon}{\epsilon} \]
+Since a finite number divided by an infinitesimal is an infinite,
+we must use the definition of infinite limit.
+But, since as \(\epsilon\) varies
+the infinite we get can have different signs,
+the limit does not exist.
+
+We can nevertheless say something if we settle for one-sided limits.
+
+Since the infinite we get has the sign opposite to that of \(\epsilon\),
+for values of \(x\) infinitely close to \(4\) and less than \(4\)
+the value of the (hyperreal) function is always a positive infinite,
+while for values of \(x\) infinitely close to \(4\) and greater than \(4\)
+the (hyperreal) function always has a negative infinite value.
+Therefore:
+\[\lim_{x \to 4^-} \frac{-2x+6}{x-4} = +\infty \qquad
+\lim_{x \to 4^+} \frac{-2x+6}{x-4} = -\infty\]
+
+\subsection*{Limit as \(x\) tends to infinity}
+
+So far we have seen limits as x tends to a finite value, but it is
+also interesting to study the limits as
+\(x \to +\infty \stext{ or } x \to -\infty\):
+\[\lim_{x \to -\infty} f(x) \qquad \lim_{x \to +\infty} f(x)\]
+In this case we study the value of the (hyperreal) function at every
+positive (negative) infinite point:
+\[f(M)\]
+then, depending on the result, we apply one or the other of the
+definitions seen before.
+
+If \(f(M)\) is a finite value:
+\[\lim_{x \to \mp \infty} f(x) = \pst{f(M)} \]
+
+\vspace{-1.5em}
+\begin{center}
+if the standard part exists and is always the same for every infinite \(M\).
+\end{center}
+
+If \(f(M)\) is an infinite value:
+\begin{align*}
+\lim_{x \to -\infty} f(x) = -\infty \quad
+\stext{ if } f(M) \stext{ is a negative infinite} \quad
+\forall~ M \stext{ negative infinite}\\
+\lim_{x \to -\infty} f(x) = +\infty \quad
+\stext{ if } f(M) \stext{ is a positive infinite~} \quad
+\forall~ M \stext{ negative infinite}\\
+\lim_{x \to +\infty} f(x) = -\infty \quad
+\stext{ if } f(M) \stext{ is a negative infinite} \quad
+\forall~ M \stext{ positive infinite~}\\
+\lim_{x \to +\infty} f(x) = +\infty \quad
+\stext{ if } f(M) \stext{ is a positive infinite~} \quad
+\forall~ M \stext{ positive infinite~}\\
+\end{align*}
+Or
+\begin{align*}
+\lim_{x \to -\infty} f(x) = -\infty \quad
+\stext{ if } f(M)
+\stext{ is a negative infinite for every infinite } M < 0\\
+\lim_{x \to -\infty} f(x) = +\infty \quad
+\stext{ if } f(M)
+\stext{ is a positive infinite~ for every infinite } M < 0\\
+\lim_{x \to +\infty} f(x) = -\infty \quad
+\stext{ if } f(M)
+\stext{ is a negative infinite for every infinite } M > 0\\
+\lim_{x \to +\infty} f(x) = +\infty \quad
+\stext{ if } f(M)
+\stext{ is a positive infinite~ for every infinite } M > 0\\
+\end{align*}
+
+\vspace{1em}
+\textbf{Third example, first way}
+Study the behaviour of the function
+\(f(x) = \dfrac{3x^2-3x+7}{5x^2-6}\)
+as \(x \to +\infty\).
+\[f(M) \stackrel{1}{=} \frac{3M^2-3M+7}{5M^2-6} \stackrel{2}{=}
+  \frac{\cancel{M^2}\paren{3-\frac{3}{M}+\frac{7}{M^2}}}
+       {\cancel{M^2}\paren{5-\frac{6}{M^2}}}
+  \]
+Keeping in mind that:
+\begin{itemize} [noitemsep]
+\item the quotient of a finite and an infinite is an infinitesimal,
+\item the sum of non-infinitesimals and infinitesimals is a non-infinitesimal,
+\item the ratio of finite non-infinitesimals is a finite,
+\end{itemize}
+\(f(M)\) is a finite, therefore:
+\[\lim_{x \to +\infty} \frac{3x^2-3x+7}{5x^2-6} \stackrel{3}{=}
+\pst{f(M)} \stackrel{4}{=} \frac{\pst{3-\frac{3}{M}+\frac{7}{M^2}}}
+                                {\pst{5-\frac{6}{M^2}}} \stackrel{5}{=}
+\frac{3}{5}\]
+\begin{enumerate} [nosep]
+\item We compute the value of the function at a generic infinite hyperreal;
+\item we factor out \(M^2\) both in the numerator and in the denominator
+and cancel;
+\item we apply the definition of finite limit;
+\item the sp of the quotient of a finite and a non-infinitesimal is
+equal to the quotient of the sp's;
+\item the sp of the sum of a non-infinitesimal and an infinitesimal is the
+non-infinitesimal.
+\end{enumerate}
+
+\vspace{1em}
+\textbf{Third example, second way}
+
+The previous method follows the one proposed in ordinary analysis courses,
+but, if when studying the comparison of hyperreals we introduced the
+indistinguishability relation (symbol: \(\sim\)) and the orders of
+infinitesimal and of infinite, we can follow a simpler path.
+
+Study the behaviour of the function
+\(f(x) = \dfrac{3x^2-3x+7}{5x^2-6}\)
+as \(x \to +\infty\).
+\[f(M) \stackrel{1}{=} \frac{3M^2-3M+7}{5M^2-6}\stackrel{2}{\sim}
+  \frac{3\cancel{M^2}}{5\cancel{M^2}} = \frac{3}{5}\]
+Since the value obtained is finite
+(the quotient of two finite non-infinitesimals), we get a finite limit:
+\[\lim_{x \to +\infty} \frac{3x^2-3x+7}{5x^2-6} \stackrel{3}{=}
+\pst{f(M)} = \pst{\frac{3}{5}} \stackrel{4}{=} \frac{3}{5}\]
+
+\begin{enumerate} [nosep]
+\item We compute \(f(M)\), a generic infinite hyperreal;
+\item we replace the expression obtained with an
+  \emph{indistinguishable} expression and carry out the computations;
+\item since the value obtained is a finite,
+  the limit is its standard part;
+\item the standard part of a rational is the rational itself.
+\end{enumerate}
+
+\vspace{1em}
+The \emph{indistinguishability relation}
+(\(\sim\)), which we did not treat in the course because it is not strictly
+necessary, makes the computations simpler.
+
+The most suitable moment to treat the indistinguishability relation is
+when dealing with the comparison of hyperreals.
+This topic, besides simplifying some computations,
+can help to understand better the difference
+between ``very large'' and ``infinite'' and
+trains the use of the concept of ``order'' of infinitesimal and of infinite.
+
+In this case indistinguishability confirms the intuitive idea that
+adding 7 to an infinite quantity does not change the quantity in a
+perceptible way: \(3M^2-3M+7 \sim 3M^2-3M\) and
+that if I remove \(3\) \emph{infinites} from
+\(3\) \emph{infinites of infinites} I do not change the situation in a
+perceptible way:
+\(3M^2-3M \sim 3M^2\).
+In the same way: \(5M^2-6 \sim 5M^2\).
+
+\subsection*{Vertical asymptotes}
+
+In Standard Analysis \(x = c\) is a vertical asymptote if the right limit or
+the left limit as \(x\) tends to \(c\) is infinite.
+
+The same definition holds in Non-Standard Analysis, but here we can
+also avoid going through limits.
+We can say that: \(x = c\) is a vertical asymptote if \(f(c+\epsilon)\)
+or \(f(c-\epsilon)\) is an infinite for every infinitesimal \(\epsilon > 0\).
+
+\subsection*{Back to the starting point}
+
+Given the function \(f(x) = \dfrac{1}{x}\) it is immediate to see that
+\(x = 0\) is a vertical asymptote since
+\(f(x + \epsilon)=\dfrac{1}{0 + \epsilon}\) is an infinite.\\
+The same holds for the function \(f(x) = \dfrac{1}{x^2}\).
+
+\vspace{1em}
+If instead we want to study the behaviour of the two functions near
+zero, we compute the limits: \qquad
+\(\displaystyle \lim_{x \to 0} \frac{1}{x}\)
+\quad and \quad \(\displaystyle \lim_{x \to 0} \frac{1}{x^2}\).
+
+\vspace{.5em}
+In the case of \(f(x) = \dfrac{1}{x}\) we first compute:
+\(f(\epsilon) = \dfrac{1}{\epsilon}\) which is an infinite value. \\
+Since the sign of this infinite depends on the value of \(\epsilon\),
+the limit does not exist. \\
+However, observing that the infinite has the same sign as
+\(\epsilon\) we can conclude that:
+\[\lim_{x \to 0^-} \frac{1}{x} = -\infty \qquad
+\lim_{x \to 0^+} \frac{1}{x} = +\infty\]
+
+In the case of \(f(x) = \dfrac{1}{x^2}\) we first compute:
+\(f(\epsilon) = \dfrac{1}{\epsilon^2}\). \\
+Since \(f(\epsilon)\) is a positive infinite for
+any value of \(\epsilon\):
+\[\lim_{x \to 0} \frac{1}{x^2} = +\infty\]
+
+\end{document}

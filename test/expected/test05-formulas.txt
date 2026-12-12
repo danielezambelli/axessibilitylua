@@ -1,0 +1,26 @@
+\frac{b}{a}
+\dfrac{4}{5}
+\sqrt{5}
+\cancel{x}
+a, b, c
+x_1, x_2
+x
+y
+z
+w
+v
+f(2 + \epsilon)
+\epsilon^2
+4\epsilon +\epsilon^2
+\epsilon
+\alpha x
+\alpha + \beta
+\alpha \beta
+\to \infty
+\pst{\frac{4+\epsilon}{5+\epsilon}}
+\paren{2+\epsilon}^2
+\sum_{i=1}^{n} a_i
+\lim_{x \to 0^+} f(x)
+\int_0^1 x\,dx
+a \\ b
+f(2 + \epsilon) &= \frac{\paren{2+\epsilon}^2-4} {\paren{2+\epsilon}^2+\paren{2+\epsilon}-6}, \\ &= \frac{\epsilon \paren{4+\epsilon}}{\epsilon \paren{5+\epsilon}}.

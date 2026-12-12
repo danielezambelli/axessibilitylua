@@ -1,0 +1,20 @@
+a+b &= c \\ d &= e
+a+b &= c \\ d &= e
+x &= 1 & y &= 2 \\ z &= 3 & w &= 4
+x &= 1 & y &= 2
+x &= 1 & y &= 2
+x &= 1 & y &= 2
+x &= 1 & y &= 2
+a &= b & c &= d
+a &= b & c &= d
+a+b = c \\ d = e
+a+b = c \\ d = e
+a+b+c+d \\ = e
+a+b+c+d \\ = e
+a=b\\ c=d
+a+b\\ =c
+a&=b\\ c&=d
+f(x)= \begin{cases} 1 & x>0 \\ 0 & x\le 0 \end{cases}
+\label{eq:one} \begin{split} a &= b + c \\ &= d \end{split}
+a &= b \tag{A}\\ c &= \text{if } d \nonumber
+x &= \text{with \(y\) inline} \\ z &= 0
