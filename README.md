@@ -54,7 +54,6 @@ See the documentation, section "Incompatibility with the TikZ calc library".
 | `scripts/axess_compila.py` | compiles the tests and checks the stored text |
 | `scripts/convert_math_env.py` | converts `$...$` and `$$...$$` to `\(...\)` and `\[...\]` (GPL 3, see its header); keeps TikZ `calc` expressions |
 | `test/` | test documents and expected results (`test/expected`) |
-| `old-versions/` | the previous single-file version, for reference |
 
 ## Installation
 
@@ -64,7 +63,7 @@ tex axessibilitylua.ins
 
 and copy `axessibilitylua.sty` and `axessibilitylua.lua` to
 `tex/lualatex/axessibilitylua/` in your TeX tree, or next to your document.
-Build the documentation with `pdflatex axessibilitylua.dtx` (twice).
+Build the documentation with `lualatex axessibilitylua.dtx` (twice).
 
 ## Tests
 
@@ -80,11 +79,7 @@ rewrite the expected files after an intended change.
 
 ## Licence
 
-LaTeX Project Public License 1.3c or later.
-
-## To do before publishing
-
-- Replace `FIRSTNAME LASTNAME` and `EMAIL` in `axessibilitylua.dtx` and
-  `axessibilitylua.ins`.
-- Tell the authors of axessibility about the changes.
-- Check the output with real screen readers.
+The package (`axessibilitylua.dtx`, `axessibilitylua.ins` and the
+derived files) is distributed under the LaTeX Project Public License,
+version 1.3c or later. The script `scripts/convert_math_env.py` is
+distributed under the GNU General Public License, version 3.

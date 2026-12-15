@@ -13,7 +13,7 @@
 %% Tiziana Armano, Nadir Murru, Dragan Ahmetovic, Cristian Bernareggi
 %% (original package `axessibility', on which this work is based)
 %% 
-%% Modifications Copyright (C) 2026 by FIRSTNAME LASTNAME <EMAIL>
+%% Modifications Copyright (C) 2026 by Daniele Zambelli <daniele.zambelli@gmail.com>
 %% 
 %% This work may be distributed and/or modified under the
 %% conditions of the LaTeX Project Public License, either version 1.3
@@ -25,13 +25,13 @@
 %% 
 %% This work has the LPPL maintenance status `maintained'.
 %% 
-%% The Current Maintainer of this work is FIRSTNAME LASTNAME.
+%% The Current Maintainer of this work is Daniele Zambelli.
 %% 
 %% This is a MODIFIED version of the package `axessibility'.
 %% 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{axessibilitylua}
-  [2026/12/11 v0.1 Readable mathematics in PDF with LuaLaTeX (ActualText)]
+  [2026/12/15 v0.1 Readable mathematics in PDF with LuaLaTeX (ActualText)]
 \RequirePackage{iftex}
 \ifLuaTeX\else
   \PackageError{axessibilitylua}{LuaLaTeX is required}{%
@@ -57,7 +57,6 @@
   dofile(f)
 }
 
-\makeatletter
 \long\def\@macronestedifalign{%
   \ifingather@
     \restorealignstate@
@@ -71,33 +70,6 @@
 
 \long\def\@macronestedifmultline{%
   \iftagsleft@ \@xp\lendmultline@ \else \@xp\rendmultline@ \fi
-}
-\renewcommand*{\BeginAccSupp}[1]{%
-  \begingroup
-    \setkeys{ACCSUPP}{#1}%
-    \edef\ACCSUPP@span{%
-      /S/Span<<%
-        \ifx\ACCSUPP@Lang\relax
-        \else
-          /Lang\ACCSUPP@Lang
-        \fi
-        \ifx\ACCSUPP@Alt\relax
-        \else
-          /Alt\ACCSUPP@Alt
-        \fi
-        \ifx\ACCSUPP@ActualText\relax
-        \else
-          /ActualText\ACCSUPP@ActualText
-        \fi
-        \ifx\ACCSUPP@E\relax
-        \else
-          /E\ACCSUPP@E
-        \fi
-      >>%
-    }%
-    \ACCSUPP@bdc
-    \ACCSUPP@space
-  \endgroup
 }
 \let\ax@start\@empty
 \newif\ifax@in
@@ -213,7 +185,6 @@
   \AtBeginDocument{\ax@dollarsOn}
   \AddToHook{env/tikzpicture/begin}{\catcode`\$=3 }
 \fi
-\makeatother
 \endinput
 %%
 %% End of file `axessibilitylua.sty'.

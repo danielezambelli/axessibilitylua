@@ -5,7 +5,7 @@
 % Tiziana Armano, Nadir Murru, Dragan Ahmetovic, Cristian Bernareggi
 % (original package `axessibility', on which this work is based)
 %
-% Modifications Copyright (C) 2026 by FIRSTNAME LASTNAME <EMAIL>
+% Modifications Copyright (C) 2026 by Daniele Zambelli <daniele.zambelli@gmail.com>
 %
 % This work may be distributed and/or modified under the
 % conditions of the LaTeX Project Public License, either version 1.3
@@ -17,7 +17,7 @@
 %
 % This work has the LPPL maintenance status `maintained'.
 %
-% The Current Maintainer of this work is FIRSTNAME LASTNAME.
+% The Current Maintainer of this work is Daniele Zambelli.
 %
 % This work consists of the files axessibilitylua.dtx and axessibilitylua.ins
 % and the derived files axessibilitylua.sty and axessibilitylua.lua.
@@ -31,7 +31,7 @@
 %<package>\NeedsTeXFormat{LaTeX2e}
 %<package>\ProvidesPackage{axessibilitylua}
 %<*package>
-  [2026/12/11 v0.1 Readable mathematics in PDF with LuaLaTeX (ActualText)]
+  [2026/12/15 v0.1 Readable mathematics in PDF with LuaLaTeX (ActualText)]
 %</package>
 %<*driver>
 \documentclass{ltxdoc}
@@ -93,7 +93,7 @@
 % \item \pkg{amsmath} and \pkg{accsupp} (loaded by the package),
 %   \pkg{iftex}.
 % \item A \LaTeX{} kernel from 2021 or later (the package uses the
-%   \verb|\AddToHook| interface). It has been tested with \TeX{}~Live~2023.
+%   \verb|\AddToHook| interface). It has been tested with \TeX{}~Live~2026/Debian, accsupp 2019/12/05 v0.6.
 % \end{itemize}
 %
 % \subsection{Loading the package}
@@ -266,8 +266,7 @@
 %   changed; the environment start code is passed separately instead;
 % \item the text is normalized (see above);
 % \item \verb|$...$| and \verb|$$...$$| are supported;
-% \item formulas inside formulas are not labelled twice;
-% \item the \verb|/S/Span| key is explicitly written.
+% \item formulas inside formulas are not labelled twice.
 % \end{itemize}
 %
 % The names of the macros defined by the original package that are not
@@ -439,7 +438,6 @@ end
   dofile(f)
 }
 
-\makeatletter
 %    \end{macrocode}
 %
 % \subsection{Support code}
@@ -469,49 +467,13 @@ end
 % \end{macro}
 % \end{macro}
 %
-% \begin{macro}{\BeginAccSupp}
-% \pkg{accsupp}'s |\BeginAccSupp| is redefined to write the |/S/Span| key,
-% which the PDF specification requires for a marked-content span.
-%
-%    \begin{macrocode}
-\renewcommand*{\BeginAccSupp}[1]{%
-  \begingroup
-    \setkeys{ACCSUPP}{#1}%
-    \edef\ACCSUPP@span{%
-      /S/Span<<%
-        \ifx\ACCSUPP@Lang\relax
-        \else
-          /Lang\ACCSUPP@Lang
-        \fi
-        \ifx\ACCSUPP@Alt\relax
-        \else
-          /Alt\ACCSUPP@Alt
-        \fi
-        \ifx\ACCSUPP@ActualText\relax
-        \else
-          /ActualText\ACCSUPP@ActualText
-        \fi
-        \ifx\ACCSUPP@E\relax
-        \else
-          /E\ACCSUPP@E
-        \fi
-      >>%
-    }%
-    \ACCSUPP@bdc
-    \ACCSUPP@space
-  \endgroup
-}
-%    \end{macrocode}
-% \end{macro}
-%
 % \subsection{Collecting and labelling a formula}
 %
 % The environments are redefined so that their body is collected with
 % amsmath's |\collect@body| and handed to |\ax@wrap| or |\ax@wrapn|. Anything
 % an environment must do before its body (for instance |\start@align|) is
-% \emph{not} part of the collected body; it is stored in |\ax@start| and
-% executed by the wrapper, after |\BeginAccSupp|. This keeps the start code
-% out of the text stored in the PDF.
+% \emph{not} part of the collected body; it is stored in |\ax@start| and executed by the wrapper.
+% This keeps the start code out of the text stored in the PDF.
 %
 % \begin{macro}{\ax@start}
 % \begin{macro}{\ifax@in}
@@ -753,14 +715,13 @@ end
 %    \begin{macrocode}
   \AddToHook{env/tikzpicture/begin}{\catcode`\$=3 }
 \fi
-\makeatother
 %    \end{macrocode}
 %</package>
 %
 % \subsection{Version history}
 %
 % \begin{description}
-% \item[v0.1 (2026/12/11)] First release, derived from \pkg{axessibility}.
+% \item[v0.1 (2026/12/15)] First release, derived from \pkg{axessibility}.
 % \end{description}
 %
 % \Finale
