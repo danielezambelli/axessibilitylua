@@ -1,0 +1,61 @@
+% Compile with: lualatex
+% Test 8: TikZ calc expressions, $(a)!0.5!(b)$, with the dollar signs of the
+% package active. See "Incompatibility with the TikZ calc library" in the
+% documentation. Every case below must compile; the stored text must contain
+% the formulas written with dollars OUTSIDE the TikZ code (e.g. a^{10}).
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{enumitem}
+\setmainfont{STIX Two Text}[
+    Ligatures=TeX,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic
+]
+\usepackage{axessibilitylua}
+\usepackage[math-style=ISO]{unicode-math}
+\setmathfont{STIX Two Math}
+
+
+% 1. A macro defined in the preamble: the dollar is still the ordinary one.
+\newcommand{\calcpre}{%
+  \tikz{\coordinate (A) at (0,0); \coordinate (B) at (2,1);
+        \node at ($(A)!0.5!(B)$) {x};}}
+
+\begin{document}
+
+\section*{1. Macro defined in the preamble}
+\calcpre\ Then a formula: $a^{10}$.
+
+\section*{2. tikzpicture environment (automatic)}
+\begin{tikzpicture}
+  \coordinate (A) at (0,0);
+  \coordinate (B) at (2,1);
+  \node at ($(A)!0.5!(B)$) {x};
+  \draw (A) -- ($(A)+(1,0)$);
+\end{tikzpicture}
+Then a formula: $b^{10}$.
+
+\section*{3. \texttt{\textbackslash tikz} inside a group (solution 2)}
+\begingroup\catcode`\$=3
+\tikz{\coordinate (A) at (0,0); \coordinate (B) at (2,1);
+      \node at ($(A)!0.5!(B)$) {x};}%
+\endgroup
+Then a formula: $c^{10}$.
+
+\section*{4. Macro defined in the body (catcode pair, solution 2)}
+\catcode`\$=3
+\newcommand{\calcbody}{%
+  \tikz{\coordinate (A) at (0,0); \coordinate (B) at (2,1);
+        \node at ($(A)!0.5!(B)$) {x};}}
+\catcode`\$=13
+\calcbody\ Then a formula: $d^{10}$.
+
+\section*{5. Same figure, with \texttt{nodollars} style: \texttt{\textbackslash(...\textbackslash)}}
+Then a formula: \(e^{10}\).
+
+\end{document}

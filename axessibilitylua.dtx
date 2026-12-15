@@ -37,6 +37,7 @@
 \documentclass{ltxdoc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{upquote}
 \usepackage{hyperref}
 \newcommand{\pkg}[1]{\textsf{#1}}
 \newcommand{\file}[1]{\texttt{#1}}
@@ -50,7 +51,7 @@
 %
 % \title{The \pkg{axessibilitylua} package\thanks{This document corresponds to
 %   \pkg{axessibilitylua}~\fileversion, dated~\filedate.}}
-% \author{FIRSTNAME LASTNAME \\ \texttt{EMAIL}}
+% \author{Daniele Zambelli \\ \texttt{daniele.zambelli@gmail.com}}
 % \date{\filedate}
 % \maketitle
 %
@@ -160,14 +161,67 @@
 % \begin{itemize}
 % \item Macros defined \emph{in the preamble} with |$...$| are not labelled
 %   (use |\(...\)|, or define them in the document body).
-% \item Inside \texttt{tikzpicture} the \verb|$| goes back to normal, because
-%   TikZ's \texttt{calc} library uses it as a delimiter. Math in nodes is not
-%   labelled there: write |\(x^2\)|.
+% \item TikZ's \texttt{calc} library does not work with an active
+%   \verb|$|: see Section~\ref{sec:calc}.
 % \item As with |\(|, the formula is read as a delimited argument, so a
 %   blank line inside it is an error.
 % \end{itemize}
 %
 % Use the option \texttt{nodollars} to leave \verb|$| alone.
+%
+% \subsubsection{Incompatibility with the TikZ \texttt{calc} library}
+% \label{sec:calc}
+%
+% The \texttt{calc} library of TikZ uses the dollar sign as a delimiter in
+% coordinate computations such as |($(a)!0.5!(b)$)|. TikZ looks for the
+% ordinary math shift character, which is no longer what the document
+% contains once \verb|$| is active, and compilation stops with errors such as
+% ``Package tikz Error: Giving up on this path'' or ``Missing \verb|\endcsname|
+% inserted''.
+%
+% The package takes care of the most common case: inside a
+% \texttt{tikzpicture} environment, \verb|$| returns to its normal meaning.
+% It does \emph{not} cover the \verb|\tikz| command, \verb|\pgfpicture|, nor
+% TikZ code that is read as the argument of a macro or inside a macro defined
+% in the document body, for instance |\fbox{\begin{tikzpicture}...}|, because
+% in these cases the characters have already been read when the environment
+% starts. Math in the nodes of a \texttt{tikzpicture} is not labelled either:
+% write |\(x^2\)|.
+%
+% There are two ways to deal with a document that has this problem.
+%
+% \begin{enumerate}
+% \item \textbf{Do not use the dollar signs.} Load the package with the option
+%   \texttt{nodollars}, and write |\(...\)| and |\[...\]| for the formulas
+%   that must be made accessible. Expressions between dollar signs are then
+%   ordinary \TeX{} math, so \texttt{calc} works, but they are \emph{not}
+%   labelled. The script \file{scripts/convert\_math\_env.py} converts the
+%   formulas of existing documents (and leaves \texttt{calc} expressions
+%   alone).
+% \item \textbf{Switch the dollar sign off where \texttt{calc} is used.}
+%   Surround the macro or the input that uses \texttt{calc} with a group,
+%   which restores the active character by itself:
+%\begin{verbatim}
+%\begingroup\catcode`\$=3
+%  ...
+%\endgroup
+%\end{verbatim}
+%   or with a pair of commands:
+%\begin{verbatim}
+%\catcode`\$=3
+%  ...
+%\catcode`\$=13
+%\end{verbatim}
+%   The second form is useful for a definition made with |\newcommand| in
+%   the document body, which then keeps the ordinary |$| in its text. The
+%   value 13 can only be used after |\begin{document}|, and without the
+%   option \texttt{nodollars}.
+%   The switch must come \emph{before} the text it affects is read: it has
+%   no effect on text that is already the argument of a macro.
+% \end{enumerate}
+%
+% Code that is in the preamble, including macros defined there, is not
+% affected, because the dollar sign is activated at |\begin{document}|.
 %
 % \subsection{Known limitations}
 %
@@ -193,7 +247,7 @@
 % \file{name.tex}, \file{name.pdf}, \file{name.txt} (\texttt{pdftotext -raw})
 % and \file{name-formulas.txt}, with one stored text per line.
 % With \texttt{--check} it compares \file{name-formulas.txt} with
-% \file{expected/name-formulas.txt}; with \texttt{--update} it rewrites the
+% \file{expected/name-formulas.txt}; with \verb|--update| it rewrites the
 % expected files. The \file{test} directory contains the test documents.
 %
 % \subsection{Relation to \pkg{axessibility}}
