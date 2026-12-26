@@ -31,7 +31,7 @@
 %<package>\NeedsTeXFormat{LaTeX2e}
 %<package>\ProvidesPackage{axessibilitylua}
 %<*package>
-  [2026/12/15 v0.1 Readable mathematics in PDF with LuaLaTeX (ActualText)]
+  [2026/12/20 v0.2 Readable mathematics in PDF with LuaLaTeX (ActualText)]
 %</package>
 %<*driver>
 \documentclass{ltxdoc}
@@ -39,6 +39,8 @@
 \usepackage{lmodern}
 \usepackage{upquote}
 \usepackage{hyperref}
+\hypersetup{pdftitle={The axessibilitylua package},
+  pdfauthor={Daniele Zambelli}}
 \newcommand{\pkg}[1]{\textsf{#1}}
 \newcommand{\file}[1]{\texttt{#1}}
 \begin{document}
@@ -93,7 +95,7 @@
 % \item \pkg{amsmath} and \pkg{accsupp} (loaded by the package),
 %   \pkg{iftex}.
 % \item A \LaTeX{} kernel from 2021 or later (the package uses the
-%   \verb|\AddToHook| interface). It has been tested with \TeX{}~Live~2026/Debian, accsupp 2019/12/05 v0.6.
+%   \verb|\AddToHook| interface). It has been tested with \TeX{}~Live~2026.
 % \end{itemize}
 %
 % \subsection{Loading the package}
@@ -721,6 +723,8 @@ end
 % \subsection{Version history}
 %
 % \begin{description}
+% \item[v0.2 (2026/12/20)] Documentation, licence notices and metadata
+%   revised for the CTAN upload.
 % \item[v0.1 (2026/12/15)] First release, derived from \pkg{axessibility}.
 % \end{description}
 %
